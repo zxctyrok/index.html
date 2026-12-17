@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Смены и Бюджет" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>Смены и Бюджет</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #151922;
+      --card-2: #1c2230;
+      --text: #f3f6fb;
+      --muted: #8e98ad;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --green: #2ecc71;
+      --green-soft: rgba(46, 204, 113, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    svg {
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 12px calc(86px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.38;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 2px 12px;
+      gap: 8px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      text-transform: capitalize;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 10px;
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .shift-types {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .type-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .type-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #9ec0ff;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-month {
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: capitalize;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      text-align: center;
+    }
+
+    .dow {
+      font-size: 11px;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+
+    .day {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid transparent;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .day.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .day.today {
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .day.shift-normal {
+      background: var(--green-soft);
+      border-color: rgba(46, 204, 113, 0.45);
+      color: #8ef0b6;
+    }
+
+    .day.shift-short {
+      background: var(--accent-soft);
+      border-color: rgba(79, 140, 255, 0.45);
+      color: #a4c4ff;
+    }
+
+    .day.shift-extra {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd07a;
+    }
+
+    .day-tag {
+      font-size: 9px;
+      line-height: 1.1;
+      margin-top: 2px;
+      opacity: 0.92;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input, select, button {
+      font-family: inherit;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 11px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      opacity: 0.9;
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      gap: 10px;
+    }
+
+    .tx-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tx-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .tx-amount {
+      font-weight: 700;
+      font-size: 13px;
+      color: #fca5a5;
+      white-space: nowrap;
+    }
+
+    .cat-bar-wrap {
+      margin-bottom: 10px;
+    }
+
+    .cat-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--card-2);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 19, 28, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .bottom-nav-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: #fff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <h1>Смены и Бюджет</h1>
+        <div class="sub" id="todayLabel"></div>
+      </div>
+      <button type="button" class="icon-btn" id="openSettingsBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Ставка</span>
+      </button>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat-card">
+        <div class="stat-label">Доход за месяц</div>
+        <div class="stat-val" id="incomeStat" style="color: var(--green);">0 ₴</div>
+        <div class="stat-sub" id="shiftsCountStat">0 смен</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Траты за месяц</div>
+        <div class="stat-val" id="expenseStat" style="color: #fca5a5;">0 ₴</div>
+        <div class="stat-sub" id="txCountStat">0 записей</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Остаток</div>
+        <div class="stat-val" id="balanceStat">0 ₴</div>
+        <div class="stat-sub" id="rateSub">Ставка: 0 ₴</div>
+      </div>
+    </div>
+
+    <section class="tab-panel active" id="tab-overview">
+      <div class="card">
+        <div class="card-title">
+          <span>Ближайшие смены</span>
+          <span class="muted" id="nextShiftHint"></span>
+        </div>
+        <div id="upcomingShiftsList" class="muted">Пока нет отмеченных смен. Открой вкладку «Смены» и нажми на нужные дни.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Траты по категориям</span>
+          <span class="muted">текущий месяц</span>
+        </div>
+        <div id="categoryBars" class="muted">Расходов пока нет.</div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-shifts">
+      <div class="card">
+        <div class="card-title">
+          <span>Режим нажатия на день</span>
+          <span class="muted">повторный тап снимает</span>
+        </div>
+        <div class="shift-types" id="shiftModeSelector">
+          <button type="button" class="type-pill active" data-mode="normal">Смена ×1.0</button>
+          <button type="button" class="type-pill" data-mode="short">Короткая ×0.5</button>
+          <button type="button" class="type-pill" data-mode="extra">Подмена ×1.5</button>
+          <button type="button" class="type-pill" data-mode="clear">Снять</button>
+        </div>
+
+        <div class="cal-header">
+          <button type="button" class="icon-btn" id="prevMonthBtn">←</button>
+          <div class="cal-month" id="calMonthLabel"></div>
+          <button type="button" class="icon-btn" id="nextMonthBtn">→</button>
+        </div>
+
+        <div class="cal-grid" id="calDow"></div>
+        <div class="cal-grid" id="calDays"></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-budget">
+      <div class="card">
+        <div class="card-title"><span>Добавить расход</span></div>
+        <form id="expenseForm">
+          <div class="form-row">
+            <input type="number" id="txAmount" step="any" min="0.01" placeholder="Сумма" required />
+            <select id="txCategory">
+              <option value="Еда и напитки">Еда и напитки</option>
+              <option value="Дорога и такси">Дорога и такси</option>
+              <option value="Личное / вейп">Личное / вейп</option>
+              <option value="Связь и подписки">Связь и подписки</option>
+              <option value="Разное">Разное</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input type="text" id="txNote" placeholder="Комментарий (необязательно)" />
+            <input type="date" id="txDate" required />
+          </div>
+          <button type="submit" class="btn-primary">Сохранить расход</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>История расходов</span></div>
+        <div id="txList" class="tx-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="overview">Обзор</button>
+      <button type="button" class="nav-btn" data-tab="shifts">Смены</button>
+      <button type="button" class="nav-btn" data-tab="budget">Бюджет</button>
+    </div>
+  </nav>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="card-title"><span>Настройки ставки и валюты</span></div>
+      <div style="margin-bottom: 10px;">
+        <div class="muted" style="margin-bottom: 4px;">Базовая ставка за смену (×1.0)</div>
+        <input type="number" id="rateInput" step="any" min="0" />
+      </div>
+      <div style="margin-bottom: 10px;">
+        <div class="muted" style="margin-bottom: 4px;">Символ валюты</div>
+        <input type="text" id="currencyInput" maxlength="5" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="saveSettingsBtn">Сохранить</button>
+        <button type="button" class="icon-btn" id="closeSettingsBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ios_html_shift_budget_v1";
+    const MULTIPLIERS = { normal: 1, short: 0.5, extra: 1.5 };
+    const SHIFT_LABELS = {
+      normal: { text: "Смена", tag: "×1.0", cls: "shift-normal" },
+      short: { text: "Короткая", tag: "×0.5", cls: "shift-short" },
+      extra: { text: "Подмена", tag: "×1.5", cls: "shift-extra" }
+    };
+
+    const defaultState = {
+      rate: 1000,
+      currency: "₴",
+      shifts: {},
+      expenses: []
+    };
+
+    function cloneDefault() {
+      return {
+        rate: defaultState.rate,
+        currency: defaultState.currency,
+        shifts: {},
+        expenses: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefault();
+        const parsed = JSON.parse(raw);
+        return {
+          rate: typeof parsed.rate === "number" ? parsed.rate : 1000,
+          currency: parsed.currency || "₴",
+          shifts: parsed.shifts && typeof parsed.shifts === "object" ? parsed.shifts : {},
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+        };
+      } catch {
+        return cloneDefault();
+      }
+    }
+
+    let state = loadState();
+    let shiftMode = "normal";
+    const now = new Date();
+    let viewYear = now.getFullYear();
+    let viewMonth = now.getMonth();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function fmtDateKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+
+    function fmtMoney(num) {
+      const rounded = Math.round(num * 100) / 100;
+      return `${rounded.toLocaleString("ru-RU")} ${state.currency}`;
+    }
+
+    function currentMonthPrefix() {
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function renderAll() {
+      const prefix = currentMonthPrefix();
+
+      let units = 0;
+      let shiftCount = 0;
+      for (const [dateStr, type] of Object.entries(state.shifts)) {
+        if (dateStr.startsWith(prefix) && MULTIPLIERS[type]) {
+          units += MULTIPLIERS[type];
+          shiftCount += 1;
+        }
+      }
+      const income = units * state.rate;
+
+      const monthExpenses = state.expenses.filter(e => e.date && e.date.startsWith(prefix));
+      const expenseTotal = monthExpenses.reduce((acc, item) => acc + Number(item.amount || 0), 0);
+      const balance = income - expenseTotal;
+
+      document.getElementById("incomeStat").textContent = fmtMoney(income);
+      document.getElementById("shiftsCountStat").textContent = `${shiftCount} смен (${units} дн.)`;
+      document.getElementById("expenseStat").textContent = fmtMoney(expenseTotal);
+      document.getElementById("txCountStat").textContent = `${monthExpenses.length} записей`;
+
+      const balEl = document.getElementById("balanceStat");
+      balEl.textContent = fmtMoney(balance);
+      balEl.style.color = balance >= 0 ? "var(--text)" : "#fca5a5";
+      document.getElementById("rateSub").textContent = `Ставка: ${fmtMoney(state.rate)}`;
+
+      renderOverview(monthExpenses, expenseTotal);
+      renderCalendar();
+      renderExpenses(monthExpenses);
+    }
+
+    function renderOverview(monthExpenses, expenseTotal) {
+      const todayStr = fmtDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      const upcoming = Object.entries(state.shifts)
+        .filter(([d, t]) => d >= todayStr && MULTIPLIERS[t])
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .slice(0, 5);
+
+      const upEl = document.getElementById("upcomingShiftsList");
+      const hintEl = document.getElementById("nextShiftHint");
+
+      if (!upcoming.length) {
+        upEl.innerHTML = `<div class="muted">Предстоящих смен пока нет. Нажми «Смены» внизу, чтобы отметить дни.</div>`;
+        hintEl.textContent = "";
+      } else {
+        hintEl.textContent = `ближайшая: ${upcoming[0][0]}`;
+        upEl.innerHTML = `<div class="tx-list" style="margin-top:0;">` + upcoming.map(([d, t]) => {
+          const info = SHIFT_LABELS[t];
+          const sum = state.rate * MULTIPLIERS[t];
+          return `
+            <div class="tx-item">
+              <div>
+                <div class="tx-title">${d} · ${info.text} (${info.tag})</div>
+                <div class="tx-meta">Оценка: ${fmtMoney(sum)}</div>
+              </div>
+              <span class="muted">✓</span>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      const catEl = document.getElementById("categoryBars");
+      if (!monthExpenses.length || expenseTotal <= 0) {
+        catEl.innerHTML = `<div class="muted">В этом месяце расходов ещё не было.</div>`;
+        return;
+      }
+
+      const byCat = {};
+      for (const item of monthExpenses) {
+        byCat[item.category] = (byCat[item.category] || 0) + Number(item.amount || 0);
+      }
+
+      const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      catEl.innerHTML = sortedCats.map(([cat, sum]) => {
+        const pct = Math.min(100, Math.round((sum / expenseTotal) * 100));
+        return `
+          <div class="cat-bar-wrap">
+            <div class="cat-bar-head">
+              <span>${cat}</span>
+              <span>${fmtMoney(sum)} (${pct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCalendar() {
+      const dows = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+      document.getElementById("calDow").innerHTML = dows.map(d => `<div class="dow">${d}</div>`).join("");
+
+      const monthDate = new Date(viewYear, viewMonth, 1);
+      document.getElementById("calMonthLabel").textContent = monthDate.toLocaleDateString("ru-RU", {
+        month: "long",
+        year: "numeric"
+      });
+
+      const firstDow = (monthDate.getDay() + 6) % 7;
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const todayKey = fmtDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+      let html = "";
+      for (let i = 0; i < firstDow; i++) {
+        html += `<div class="day empty"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = fmtDateKey(viewYear, viewMonth, day);
+        const type = state.shifts[key];
+        const info = type && SHIFT_LABELS[type] ? SHIFT_LABELS[type] : null;
+        const classes = ["day"];
+        if (key === todayKey) classes.push("today");
+        if (info) classes.push(info.cls);
+
+        html += `
+          <button type="button" class="${classes.join(" ")}" data-date="${key}">
+            <span>${day}</span>
+            <span class="day-tag">${info ? info.tag : ""}</span>
+          </button>
+        `;
+      }
+
+      const daysContainer = document.getElementById("calDays");
+      daysContainer.innerHTML = html;
+
+      daysContainer.querySelectorAll(".day[data-date]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-date");
+          if (shiftMode === "clear" || state.shifts[key] === shiftMode) {
+            delete state.shifts[key];
+          } else {
+            state.shifts[key] = shiftMode;
+          }
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderExpenses(monthExpenses) {
+      const listEl = document.getElementById("txList");
+      const sorted = [...monthExpenses].sort((a, b) => b.date.localeCompare(a.date));
+
+      if (!sorted.length) {
+        listEl.innerHTML = `<div class="muted">Записей за текущий месяц пока нет.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = sorted.map(item => `
+        <div class="tx-item">
+          <div>
+            <div class="tx-title">${item.category}${item.note ? ` · ${escapeHtml(item.note)}` : ""}</div>
+            <div class="tx-meta">${item.date}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="tx-amount">−${fmtMoney(Number(item.amount))}</span>
+            <button type="button" class="btn-danger" data-del="${item.id}">×</button>
+          </div>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-del");
+          state.expenses = state.expenses.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.getElementById(`tab-${tab}`).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("#shiftModeSelector .type-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        shiftMode = btn.getAttribute("data-mode");
+        document.querySelectorAll("#shiftModeSelector .type-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      viewMonth -= 1;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      viewMonth += 1;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderCalendar();
+    });
+
+    const txDateInput = document.getElementById("txDate");
+    txDateInput.value = fmtDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+    document.getElementById("expenseForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("txAmount").value);
+      const category = document.getElementById("txCategory").value;
+      const note = document.getElementById("txNote").value.trim();
+      const date = txDateInput.value;
+
+      if (!amount || amount <= 0 || !date) return;
+
+      state.expenses.push({
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+        amount,
+        category,
+        note,
+        date
+      });
+
+      saveState();
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txNote").value = "";
+      renderAll();
+    });
+
+    const modal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      document.getElementById("rateInput").value = state.rate;
+      document.getElementById("currencyInput").value = state.currency;
+      modal.classList.add("open");
+    });
+
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      const newRate = parseFloat(document.getElementById("rateInput").value);
+      const newCur = document.getElementById("currencyInput").value.trim();
+      if (!Number.isNaN(newRate) && newRate >= 0) {
+        state.rate = newRate;
+      }
+      if (newCur) {
+        state.currency = newCur;
+      }
+      saveState();
+      modal.classList.remove("open");
+      renderAll();
+    });
+
+    document.getElementById("todayLabel").textContent = now.toLocaleDateString("ru-RU", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
